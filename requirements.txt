@@ -5,7 +5,6 @@ inquirer
 BeautifulSoup4
 tqdm >= 4.27
 opencc-python-reimplemented
-pandas-profiling >= 2.8.0
 nlp2 >= 1.8.27
 phraseg >= 1.1.8
 transformers

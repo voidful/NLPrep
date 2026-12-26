@@ -19,7 +19,7 @@
 </p>
 
 ## Feature  
-- handle over 100 dataset  
+- Browse dataset adapters with `python -m nlprep --help`
 - generate statistic report about processed dataset  
 - support many pre-processing ways  
 - Provide a panel for entering your parameters at runtime  
@@ -32,14 +32,40 @@
 Learn more from the [docs](https://voidful.github.io/NLPrep/).  
 
 ## Quick Start
-### Installing via pip
+### Preview a local classification dataset
+
+Install the current checkout and try [three sample rows](examples/reviews.csv).
+The preview uses the local file and writes the first two processed rows to
+standard output. It does not create an output directory.
+
 ```bash
-pip install nlprep
+python -m pip install .
+python -m nlprep --dataset clas_csv --infile examples/reviews.csv --preview 2
 ```
-### get one of the dataset
+
+```csv
+讚,1
+不,0
+```
+
+Use two UTF-8 CSV columns without a header, text followed by label.
+Quote text that contains commas. One-character labels and leading zeros
+are valid. To write all rows to `processed/reviews.csv`, run
+
+```bash
+nlprep --dataset clas_csv --infile examples/reviews.csv --outdir processed
+```
+
+### Download the UDIC sentiment data
+
 ```bash
 nlprep --dataset clas_udicstm --outdir sentiment
 ```
+
+This downloads the two source files and writes `sentiment/udicstm.csv`.
+The second field is `positive` for twpos and `negative` for twneg.
+See the [output sample and Python API](docs/usage.md). Previewing a
+remote dataset still downloads and processes its source.
 
 **You can also try nlprep in Google Colab: [![Google Colab](https://colab.research.google.com/assets/colab-badge.svg "nlprep")](https://colab.research.google.com/drive/1EfVXa0O1gtTZ1xEAPDyvXMnyjcHxO7Jk?usp=sharing)**
 
@@ -48,14 +74,16 @@ nlprep --dataset clas_udicstm --outdir sentiment
 $ nlprep
 arguments:
   --dataset     which dataset to use     
-  --outdir      processed result output directory       
+  --outdir      write processed CSVs to a separate directory
+  --preview N   alternatively print up to N rows per split
+  --non-interactive  use preprocessing defaults
   
 optional arguments:
   -h, --help    show this help message and exit
   --util        data preprocessing utility, multiple utility are supported 
   --cachedir    dir for caching raw dataset
   --infile      local dataset path
-  --report      generate a html statistics report
+  --report      generate an HTML report (install with pip install ".[report]")
 ```
 
 ## Contributing

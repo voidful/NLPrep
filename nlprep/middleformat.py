@@ -2,8 +2,6 @@ import csv
 from tqdm import tqdm
 import nlp2
 
-from pandas_profiling import ProfileReport
-import pandas as pd
 
 # {
 #     "input": [
@@ -105,11 +103,19 @@ class MiddleFormat:
 
     def dump_csvfile(self, path, pairsu_func=[], sentu_func=[]):
         for dump_path, dump_pairs in self.dump_list(pairsu_func=pairsu_func, sentu_func=sentu_func, path=path):
-            with open(dump_path + ".csv", 'w', encoding='utf-8') as outfile:
+            with open(dump_path + ".csv", 'w', encoding='utf-8', newline='') as outfile:
                 writer = csv.writer(outfile)
                 writer.writerows(dump_pairs)
 
     def get_report(self, report_name):
+        import pandas as pd
+        try:
+            from ydata_profiling import ProfileReport
+        except ImportError:
+            try:
+                from pandas_profiling import ProfileReport
+            except ImportError as exc:
+                raise ImportError("For HTML reports install nlprep[report]") from exc
         if len(self.processed_pairs) == 0:
             [_ for _ in self.dump_list()]
         df = pd.DataFrame(self.processed_pairs)

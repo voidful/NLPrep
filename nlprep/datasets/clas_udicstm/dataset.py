@@ -9,7 +9,7 @@ DATASETINFO = {
     'TASK': "clas",
     'FULLNAME': "UDIC Sentiment Analysis Dataset",
     'REF': {"Source": "https://github.com/UDICatNCHU/UdicOpenData"},
-    'DESCRIPTION': '正面情緒：約有309163筆，44M / 負面情緒：約有320456筆，15M'
+    'DESCRIPTION': '正、負情緒文本依原始檔案分類，各自移除空行及忽略空格後的重複句。'
 }
 
 
@@ -19,16 +19,16 @@ def load(data):
 
 def toMiddleFormat(paths):
     dataset = MiddleFormat(DATASETINFO)
-    for path in paths:
-        added_data = []
-        with open(path, encoding='utf8') as f:
-            if "失望" in f.readline():
-                sentiment = "negative"
-            else:
-                sentiment = "positive"
-            for i in list(f.readlines()):
-                input_data = i.strip().replace(" ", "")
-                if input_data not in added_data:
-                    dataset.add_data(i.strip(), sentiment)
-                    added_data.append(input_data)
+    # The file map lists twpos first and twneg second. Cached paths may be hashes.
+    if not isinstance(paths, (list, tuple)) or len(paths) != 2:
+        raise ValueError("UDIC needs [positive_path, negative_path]. For one local CSV use clas_csv.")
+    for path, sentiment in zip(paths, ("positive", "negative")):
+        seen = set()
+        with open(path, encoding="utf-8-sig") as source:
+            for line in source:
+                text = line.strip()
+                key = text.replace(" ", "")
+                if key and key not in seen:
+                    dataset.add_data(text, sentiment)
+                    seen.add(key)
     return dataset

@@ -1,4 +1,5 @@
 import json
+import math
 import random
 import sys
 import inspect
@@ -10,18 +11,22 @@ separate_token = "[SEP]"
 
 def splitData(path, pair, seed=612, train_ratio=0.7, test_ratio=0.2, valid_ratio=0.1):
     """split data into training testing and validation"""
-    random.seed(seed)
-    random.shuffle(pair)
-    train_ratio = float(train_ratio)
-    test_ratio = float(test_ratio)
-    valid_ratio = float(valid_ratio)
-    assert train_ratio > test_ratio >= valid_ratio and round(train_ratio + test_ratio + valid_ratio) == 1.0
-    train_num = int(len(pair) * train_ratio)
-    test_num = train_num + int(len(pair) * test_ratio)
-    valid_num = test_num + int(len(pair) * valid_ratio)
-    return [[path + "_train", pair[:train_num]],
-            [path + "_test", pair[train_num:test_num]],
-            [path + "_valid", pair[test_num:valid_num]]]
+    ratios = [float(ratio) for ratio in (train_ratio, test_ratio, valid_ratio)]
+    if not all(0 <= r <= 1 for r in ratios) or not math.isclose(sum(ratios), 1.0):
+        raise ValueError("split ratios must be nonnegative and sum to 1")
+    rows = list(pair)
+    random.Random(seed).shuffle(rows)
+    # Distribute remainder rows to the largest fractional shares.
+    shares = [len(rows) * ratio for ratio in ratios]
+    sizes = [int(x) for x in shares]
+    by_remainder = sorted(range(3), key=lambda i: shares[i] - sizes[i], reverse=True)
+    for index in by_remainder[:len(rows) - sum(sizes)]:
+        sizes[index] += 1
+    train_end = sizes[0]
+    test_end = train_end + sizes[1]
+    return [[path + "_train", rows[:train_end]],
+            [path + "_test", rows[train_end:test_end]],
+            [path + "_valid", rows[test_end:]]]
 
 
 def splitDataIntoPart(path, pair, seed=712, part=4):
@@ -47,7 +52,6 @@ def setSepToken(path, pair, sep_token="[SEP]"):
 
 def setMaxLen(path, pair, maxlen=512, tokenizer="word", with_target=False, handle_over=['remove', 'slice']):
     """set model maximum length"""
-    global separate_token
     maxlen = int(maxlen)
     with_target = json.loads(str(with_target).lower())
     if tokenizer == 'word':

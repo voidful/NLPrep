@@ -24,8 +24,6 @@ setup(
         "opencc-python-reimplemented",
         # tool for handling textinquirer
         "nlp2 >= 1.8.27",
-        # generate report
-        "pandas-profiling >= 2.8.0",
         # dataset
         "datasets",
         # phrase segmentation
@@ -37,6 +35,7 @@ setup(
         "BeautifulSoup4",
         "lxml"
     ],
+    extras_require={"report": ["ydata-profiling"]},
     entry_points={
         'console_scripts': ['nlprep=nlprep.main:main']
     },

@@ -1,10 +1,12 @@
-#Usage
+# Usage
 ## Overview
 ```
 $ nlprep
 arguments:
   --dataset     which dataset to use     
-  --outdir      processed result output directory       
+  --outdir      write processed CSVs to a separate directory
+  --preview N   alternatively print up to N rows per split
+  --non-interactive  use preprocessing defaults
   
 optional arguments:
   -h, --help    show this help message and exit
@@ -14,22 +16,25 @@ optional arguments:
   --report      generate a html statistics report
 ```
 ## Python
+
+Install the optional report dependency with `python -m pip install ".[report]"`
+before calling `get_report`. To use the local CSV adapter from the project root,
 ```python
 import os
 import nlprep
-datasets = nlprep.list_all_datasets() 
-ds = nlprep.load_dataset(datasets[0])
+ds = nlprep.load_dataset("clas_csv")
 ds_info = ds.DATASETINFO
-for ds_name, mf in nlprep.convert_middleformat(ds).items():
-    print(ds_name, ds_info, mf.dump_list()[:3])
+for ds_name, mf in nlprep.convert_middleformat(ds, {"reviews": "examples/reviews.csv"}).items():
+    for split, rows in mf.dump_list():
+        print(ds_name, ds_info, rows[:3])
     profile = mf.get_report(ds_name)
     profile.to_file(os.path.join('./', ds_name + "_report.html"))
 ```
 
 ## Example
-Download udicstm dataset that
+Download UDIC, split every processed row once, and generate a report.
 ```bash
-nlprep --dataset clas_udicstm --outdir sentiment --util splitData --report
+nlprep --dataset clas_udicstm --outdir sentiment --util splitData --report --non-interactive
 ```
 Show result file
 ```text
