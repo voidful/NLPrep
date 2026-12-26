@@ -23,6 +23,7 @@ class MiddleFormat:
     def __init__(self, dataset_info, special_token=[]):
         self.pairs = []
         self.processed_pairs = []
+        self.preserve_text = False
 
         self.task = dataset_info['TASK']
         self.file_map = dataset_info.get('DATASET_FILE_MAP', {})
@@ -82,7 +83,8 @@ class MiddleFormat:
             input, target = self._normalize_input_target(input, target)
             input, target = self._run_sent_utility([input, target], sentu_func)
         elif self.task == "clas":
-            input, target = self._normalize_input_target(input, target)
+            if not self.preserve_text:
+                input, target = self._normalize_input_target(input, target)
             input, target = self._run_sent_utility([input, target], sentu_func)
         elif self.task == "qa":
             input = self._run_sent_utility([input], sentu_func)[0]

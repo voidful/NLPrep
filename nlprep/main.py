@@ -69,12 +69,16 @@ def main(argv=None):
     parser.add_argument("--infile", type=str)
     parser.add_argument("--outdir", help="directory for processed CSV files")
     parser.add_argument("--preview", type=int, metavar="N", help="show up to N processed rows per split without writing CSVs")
+    parser.add_argument("--preserve-text", action="store_true",
+                        help="clas_csv: skip automatic token spacing for both text and labels")
     parser.add_argument("--non-interactive", action="store_true", help="use default preprocessing options")
     parser.add_argument("--cachedir", type=str)
     parser.add_argument("--report", action='store_true', help='dataset statistic report')
     parser.add_argument("--util", type=str, default=[], nargs='+',
                         choices=list_all_utilities())
     arg = parser.parse_args(argv)
+    if arg.preserve_text and arg.dataset != "clas_csv":
+        parser.error("--preserve-text requires --dataset clas_csv")
     if arg.preview is not None:
         if arg.preview < 1 or arg.outdir or arg.report:
             parser.error("--preview needs a positive count and cannot be combined with --outdir or --report")
@@ -102,6 +106,10 @@ def main(argv=None):
                                     dataset_arg=dataset_arg)
     except (ValueError, OSError) as exc:
         parser.error(str(exc))
+
+    if arg.preserve_text:
+        for data in sets.values():
+            data.preserve_text = True
 
     if arg.preview:
         writer = csv.writer(sys.stdout, lineterminator="\n")

@@ -56,6 +56,19 @@ are valid. To write all rows to `processed/reviews.csv`, run
 nlprep --dataset clas_csv --infile examples/reviews.csv --outdir processed
 ```
 
+### Keep original spacing in text and labels
+
+By default, `clas_csv` normalizes token spacing in both fields. For example,
+`"實用,易懂",正面` becomes `"實 用 , 易 懂",正 面`. Use `--preserve-text` to
+skip this step for a CSV of reviews or labels that must match exactly.
+The same flag works for preview and export. Explicit `--util` transformations
+still run, and CSV quoting may change while the field values stay intact.
+
+```bash
+python -m nlprep --dataset clas_csv --infile examples/bilingual.csv --preview 3 --preserve-text
+python -m nlprep --dataset clas_csv --infile examples/bilingual.csv --outdir processed --preserve-text
+```
+
 ### Download the UDIC sentiment data
 
 ```bash
@@ -75,6 +88,7 @@ $ nlprep
 arguments:
   --dataset     which dataset to use     
   --outdir      write processed CSVs to a separate directory
+  --preserve-text  keep original token spacing for clas_csv
   --preview N   alternatively print up to N rows per split
   --non-interactive  use preprocessing defaults
   

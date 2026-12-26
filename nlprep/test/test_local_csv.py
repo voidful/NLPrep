@@ -42,6 +42,28 @@ class TestLocal(unittest.TestCase):
         with self.assertRaises(SystemExit):
             main(self.args + ["--outdir", str(self.root)])
 
+    def test_preserve_text_for_preview_and_export(self):
+        rows = [['實用,易懂', '正面'], ['換行\n  "測試" <b>', '007']]
+        with self.input.open("w", encoding="utf-8-sig", newline="") as f:
+            csv.writer(f).writerows(rows)
+        preview = io.StringIO()
+        with redirect_stdout(preview):
+            main(self.args + ["--preview", "2", "--preserve-text"])
+        self.assertEqual(list(csv.reader(io.StringIO(preview.getvalue()))), rows)
+        out = self.root / "preserved"
+        main(self.args + ["--outdir", str(out), "--preserve-text"])
+        with (out / "test.csv").open(encoding="utf-8", newline="") as f:
+            self.assertEqual(list(csv.reader(f)), rows)
+
+        default = io.StringIO()
+        with redirect_stdout(default):
+            main(self.args + ["--preview", "1"])
+        self.assertEqual(list(csv.reader(io.StringIO(default.getvalue()))), [["實 用 , 易 懂", "正 面"]])
+
+    def test_preserve_text_is_specific_to_classification_csv(self):
+        with self.assertRaises(SystemExit):
+            main(["--dataset", "clas_udicstm", "--preview", "1", "--preserve-text"])
+
     def test_invalid_row(self):
         self.input.write_text("good,ok\nmissing\n")
         with self.assertRaisesRegex(ValueError, "test.csv:2"):
