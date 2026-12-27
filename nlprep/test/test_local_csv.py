@@ -31,8 +31,17 @@ class TestLocal(unittest.TestCase):
 
     def test_cli_stdout_is_csv_before_any_imports(self):
         result = subprocess.run([sys.executable, "-m", "nlprep", *self.args, "--preview", "2"],
-                                check=True, stdout=subprocess.PIPE, encoding="utf-8")
+                                check=True, capture_output=True, encoding="utf-8")
+        self.assertIn("test: 3 rows", result.stderr)
+        self.assertNotIn("LLM will not work", result.stderr)
+        self.assertNotIn("PyTorch was not found", result.stderr)
         self.assertEqual(list(csv.reader(io.StringIO(result.stdout))), [["好", "1"], ["差", "0"]])
+
+    def test_utility_diagnostics_do_not_become_data(self):
+        result = subprocess.run([sys.executable, "-m", "nlprep", *self.args, "--preview", "2",
+                                 "--util", "setMaxLen"], check=True, capture_output=True, encoding="utf-8")
+        self.assertEqual(list(csv.reader(io.StringIO(result.stdout))), [["好", "1"], ["差", "0"]])
+        self.assertIn("Num of data after", result.stderr)
 
     def test_output_keeps_commas_and_short_labels(self):
         out = self.root / "out"

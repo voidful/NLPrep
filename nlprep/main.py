@@ -2,6 +2,7 @@ import argparse
 import csv
 from contextlib import redirect_stdout
 import importlib
+import io
 import os
 from pathlib import Path
 import sys
@@ -10,10 +11,14 @@ import datasets
 
 from nlprep.file_utils import cached_path
 
-# Some nlp2 releases print optional model diagnostics during import.
-# Leave stdout available for piping the CSV preview into another command.
-with redirect_stdout(sys.stderr):
+# Older nlp2 releases print an unrelated LMUtil warning when PyTorch is
+# absent. NLPrep only uses the text helpers and argument panel. Keep any
+# other import diagnostics on stderr and let actual import failures surface.
+with redirect_stdout(io.StringIO()) as messages:
     import nlp2
+for message in messages.getvalue().splitlines():
+    if message != "Warning: transformers not installed. LLM will not work.":
+        print(message, file=sys.stderr)
 from nlprep.utils.sentlevel import SentUtils
 from nlprep.utils.pairslevel import PairsUtils
 
@@ -112,11 +117,13 @@ def main(argv=None):
             data.preserve_text = True
 
     if arg.preview:
+        # Keep utility diagnostics (e.g. setMaxLen) out of the CSV stream.
         writer = csv.writer(sys.stdout, lineterminator="\n")
-        for name, data in sets.items():
-            for split, rows in data.dump_list(pairs_utils, sent_utils, name):
-                print(f"{split}: {len(rows)} rows", file=sys.stderr)
-                writer.writerows(rows[:arg.preview])
+        with redirect_stdout(sys.stderr):
+            for name, data in sets.items():
+                for split, rows in data.dump_list(pairs_utils, sent_utils, name):
+                    print(f"{split}: {len(rows)} rows", file=sys.stderr)
+                    writer.writerows(rows[:arg.preview])
         return
 
     os.makedirs(arg.outdir, exist_ok=True)

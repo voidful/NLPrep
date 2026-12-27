@@ -96,7 +96,7 @@ class MiddleFormat:
         for pp in processed_pair:
             path, pairs = pp
             result_list = []
-            for input, target in tqdm(pairs):
+            for input, target in tqdm(pairs, disable=None):
                 input, target = self.convert_to_taskformat(input, target, sentu_func)
                 res = [input] + target if isinstance(target, list) else [input, target]
                 result_list.append(res)

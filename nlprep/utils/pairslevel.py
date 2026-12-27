@@ -4,7 +4,6 @@ import random
 import sys
 import inspect
 import nlp2
-from transformers import BertTokenizer, AutoTokenizer
 
 separate_token = "[SEP]"
 
@@ -59,6 +58,7 @@ def setMaxLen(path, pair, maxlen=512, tokenizer="word", with_target=False, handl
     elif tokenizer == 'char':
         sep_func = list
     else:
+        from transformers import BertTokenizer, AutoTokenizer
         if 'voidful/albert' in tokenizer:
             tok = BertTokenizer.from_pretrained(tokenizer)
         else:
