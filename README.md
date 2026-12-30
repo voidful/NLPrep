@@ -18,6 +18,8 @@
     </a>
 </p>
 
+[Examples](examples) · [Documentation](docs) · [Package definition](pyproject.toml) · [Templates](template)
+
 ## Feature  
 - Browse dataset adapters with `python -m nlprep --help`
 - generate statistic report about processed dataset  
